@@ -232,6 +232,7 @@ async function encodeAndDownloadWav(buffer, filename) {
     URL.revokeObjectURL(url);
   }, 100);
 }
+let stopTimer = null; // auto-stop after 30 s; cleared on each Play and on Stop
 document.getElementById('playBtn').addEventListener('click', async () => {
   await piano.loaded;
   await Tone.start();
@@ -246,7 +247,8 @@ document.getElementById('playBtn').addEventListener('click', async () => {
   harpArp.start(0);
   lowDownSeq.start(0);
   Tone.Transport.start();
-  setTimeout(() => {
+  clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => {
     Tone.Transport.stop();
   }, 30000);
 });
@@ -259,6 +261,8 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
   document.body.removeChild(a);
 });
 document.getElementById('stopBtn').addEventListener('click', () => {
+  clearTimeout(stopTimer);
+  stopTimer = null;
   Tone.Transport.stop();
   Tone.Transport.cancel();
   drums.stop();
